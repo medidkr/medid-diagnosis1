@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDID x MCG | 무료 글로벌 마케팅 진단</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D2137;--teal:#1A8F8F;--teal2:#e6f7f7;--gold:#D4941A;--gold2:#fdf3e0;--red:#dc2626;--green:#059669}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f0f4f8;font-family:'Noto Sans KR',sans-serif;color:#1e293b;min-height:100vh;padding-bottom:76px}
+
+/* ── 헤더 ── */
+.hdr{background:var(--navy);border-bottom:3px solid var(--teal);position:sticky;top:0;z-index:200}
+.hdr-in{max-width:1100px;margin:0 auto;padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.3rem;font-weight:900;color:#fff;letter-spacing:-0.02em}
+.logo em{color:var(--teal);font-style:normal}
+.ver{background:var(--gold);color:var(--navy);font-size:.65rem;font-weight:900;padding:2px 8px;border-radius:99px;letter-spacing:.08em}
+
+/* ── 탭 ── */
+.tabbar{background:#fff;border-bottom:1px solid #e2e8f0}
+.tabbar-in{max-width:1100px;margin:0 auto;padding:0 1.5rem;display:flex}
+.t-btn{padding:.875rem 1.5rem;font-size:.875rem;font-weight:700;color:#94a3b8;border:none;border-bottom:3px solid transparent;background:none;cursor:pointer;transition:all .2s;font-family:inherit}
+.t-btn:hover{color:var(--teal)}
+.t-btn.on{color:var(--teal);border-bottom-color:var(--teal)}
+.t-btn.locked{opacity:.4;cursor:not-allowed}
+
+/* ── 래퍼 / 섹션 ── */
+.wrap{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+.sec{display:none}
+.sec.on{display:block;animation:fadeIn .35s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── 히어로 ── */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#0f3460 100%);border-radius:1.25rem;padding:2.5rem;color:#fff;margin-bottom:2rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-60px;top:-60px;width:260px;height:260px;background:var(--teal);border-radius:50%;opacity:.1}
+.hero::after{content:'';position:absolute;right:70px;bottom:-80px;width:160px;height:160px;background:var(--gold);border-radius:50%;opacity:.08}
+.hero-in{position:relative;z-index:1}
+.hero h1{font-size:1.7rem;font-weight:900;margin:0 0 .6rem;letter-spacing:-.03em}
+.hero p{color:rgba(255,255,255,.7);font-size:.9rem;line-height:1.7;max-width:660px}
+.hbadge{display:inline-flex;align-items:center;gap:.35rem;background:rgba(26,143,143,.25);border:1px solid rgba(26,143,143,.5);color:#5eead4;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:.85rem;letter-spacing:.06em}
+
+/* ── 카드 ── */
+.card{background:#fff;border-radius:1rem;border:1px solid #e2e8f0;margin-bottom:1.75rem;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card-hd{background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:1rem 1.5rem;display:flex;align-items:center;gap:.7rem}
+.card-hd.blue{background:#eff6ff;border-bottom-color:#bfdbfe}
+.card-hd.orange{background:#fff7ed;border-bottom-color:#fed7aa;justify-content:space-between}
+.card-hd.gray{background:#f8fafc;border-bottom-color:#e2e8f0}
+.card-t{font-size:.975rem;font-weight:800;color:#1e293b}
+.card-t.blue{color:#1e40af}
+.card-t.orange{color:#9a3412}
+.card-t.gray{color:#475569}
+.card-bd{padding:1.75rem}
+
+/* ── 폼 ── */
+.lbl{font-size:.875rem;font-weight:800;color:#334155;margin-bottom:.4rem;display:block}
+.lbl.req::after{content:' *';color:var(--red)}
+.ipt,.sel{width:100%;padding:.7rem .9rem;border:1.5px solid #e2e8f0;border-radius:.6rem;font-family:inherit;font-size:.875rem;background:#fff;transition:border-color .2s,box-shadow .2s;color:#1e293b}
+.ipt:focus,.sel:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(26,143,143,.12)}
+.ipt.err{border-color:var(--red);background:#fff5f5}
+.hint{font-size:.75rem;color:#94a3b8;margin-top:.3rem}
+.emsg{font-size:.75rem;color:var(--red);font-weight:700;margin-top:.25rem;display:none}
+.emsg.on{display:block}
+
+/* ── 그리드 ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+@media(max-width:768px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* ── 국가 옵션 ── */
+.opt-g{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+@media(max-width:640px){.opt-g{grid-template-columns:1fr 1fr}}
+.opt-lbl{position:relative;cursor:pointer;display:block}
+.opt-inp{position:absolute;opacity:0;width:0;height:0}
+.opt-box{border:2px solid #e2e8f0;border-radius:.75rem;padding:.9rem .75rem;text-align:center;background:#fff;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.opt-box:hover{border-color:var(--teal);background:var(--teal2)}
+.opt-inp:checked~.opt-box{border-color:var(--teal);background:var(--teal2);box-shadow:0 2px 8px rgba(26,143,143,.18)}
+.opt-flag{font-size:1.9rem}
+.opt-nm{font-size:.78rem;font-weight:700;color:#334155}
+
+/* ── 플랫폼 ── */
+.plat-g{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+@media(max-width:640px){.plat-g{grid-template-columns:1fr}}
+.plat-item{border:1.5px solid #e2e8f0;border-radius:.75rem;padding:.9rem 1rem;background:#fff}
+.plat-item.cn{border-color:#fecdd3;background:#fff8f8}
+.plat-lbl{display:flex;align-items:center;gap:.6rem;cursor:pointer}
+.plat-chk{width:1.1rem;height:1.1rem;accent-color:var(--teal);flex-shrink:0}
+.plat-nm{font-size:.875rem;font-weight:800;display:block}
+.plat-nm.cn{color:var(--red)}
+.plat-sub-nm{font-size:.72rem;color:#94a3b8}
+.plat-sub{display:none;margin-top:.75rem;padding:.7rem .9rem;background:#f8fafc;border-radius:.5rem;border-left:3px solid var(--teal)}
+.plat-sub.cn-sub{border-left-color:var(--red)}
+.plat-sub.on{display:block}
+.tag-cn{font-size:.63rem;font-weight:700;background:#fee2e2;color:var(--red);padding:1px 5px;border-radius:3px;margin-left:4px}
+.cn-note{font-size:.72rem;color:var(--red);background:#fff5f5;border:1px solid #fecaca;padding:.5rem .7rem;border-radius:.4rem;margin-top:.5rem;line-height:1.5}
+
+/* ── 라디오 ── */
+.radio-row{display:flex;gap:.75rem}
+.r-lbl{flex:1;cursor:pointer;display:block;position:relative}
+.r-inp{position:absolute;opacity:0;width:0;height:0}
+.r-box{border:2px solid #e2e8f0;border-radius:.6rem;padding:.8rem 1rem;text-align:center;font-weight:700;font-size:.875rem;transition:all .2s;background:#fff}
+.r-box:hover{border-color:var(--teal)}
+.r-inp:checked~.r-box{border-color:var(--teal);background:var(--teal2);color:#0f5a5a}
+.r-box.danger{border-color:#fecaca;background:#fff5f5}
+.r-inp:checked~.r-box.danger{border-color:var(--red);background:#fef2f2;color:var(--red)}
+
+/* ── 서브패널 ── */
+.subp{display:none;margin-top:1rem;padding:1rem 1.25rem;background:#fafafa;border-left:4px solid #94a3b8;border-radius:0 .5rem .5rem 0}
+.subp.on{display:block}
+
+/* ── 예산 + 제출 ── */
+.budget-bar{background:var(--navy);border-radius:1.25rem;padding:2rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center}
+.bgt-wrap{flex:1;min-width:240px}
+.bgt-lbl{color:#94a3b8;font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.5rem}
+.bgt-sel{width:100%;background:#1e3a5f;border:2px solid #334155;color:#fff;font-weight:700;font-size:.95rem;padding:.9rem 1rem;border-radius:.75rem;font-family:inherit;transition:border-color .2s;appearance:none}
+.bgt-sel:focus{outline:none;border-color:var(--teal)}
+.bgt-sel option{background:#1e3a5f}
+.sub-btn{flex-shrink:0;background:var(--teal);color:#fff;font-weight:900;font-size:1rem;padding:1rem 2rem;border-radius:.75rem;border:none;cursor:pointer;display:flex;align-items:center;gap:.6rem;box-shadow:0 4px 20px rgba(26,143,143,.35);transition:all .2s;font-family:inherit}
+.sub-btn:hover{background:#148080;transform:translateY(-1px)}
+.sub-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.spin{width:1.2rem;height:1.2rem;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ══ 리포트 ══ */
+.rpt-hero{background:linear-gradient(135deg,#0a1628 0%,var(--navy) 60%,#0f3460 100%);color:#fff;padding:3rem;border-radius:1.25rem 1.25rem 0 0;position:relative;overflow:hidden}
+.rpt-hero::before{content:'';position:absolute;right:-80px;top:-80px;width:300px;height:300px;background:var(--teal);border-radius:50%;opacity:.08}
+.rpt-hero-in{position:relative;z-index:1}
+.rpt-hero h1{font-size:2.1rem;font-weight:900;letter-spacing:-.03em;line-height:1.2;margin:.6rem 0 .4rem}
+.rpt-meta{display:flex;gap:1.5rem;margin-top:1.25rem;flex-wrap:wrap}
+.rpt-meta-item span:first-child{font-size:.7rem;color:rgba(255,255,255,.4);display:block}
+.rpt-meta-item span:last-child{font-size:.875rem;font-weight:700;color:#fff}
+.rpt-body{padding:2.5rem 3rem;display:flex;flex-direction:column;gap:2.75rem;background:#fff;border-radius:0 0 1.25rem 1.25rem;border:1px solid #e2e8f0;border-top:none}
+@media(max-width:768px){.rpt-body{padding:1.5rem}.rpt-hero{padding:2rem 1.5rem}.rpt-hero h1{font-size:1.5rem}}
+
+/* ── 섹션 타이틀 ── */
+.sec-ttl{display:flex;align-items:center;gap:.7rem;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:2px solid #f1f5f9}
+.sec-num{width:2rem;height:2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.82rem;flex-shrink:0}
+.sec-num.teal{background:var(--teal2);color:var(--teal)}
+.sec-num.gold{background:var(--gold2);color:var(--gold)}
+.sec-num.red{background:#fef2f2;color:var(--red)}
+.sec-h{font-size:1.3rem;font-weight:800;color:#0f172a}
+
+/* ── AI 박스 ── */
+.ai-box{background:linear-gradient(135deg,#f0fdf9,#e6f7f7,#f0f9ff);border:1px solid #99f6e4;border-radius:1rem;padding:2rem;position:relative}
+.ai-badge{display:inline-flex;align-items:center;gap:.35rem;background:var(--teal);color:#fff;font-size:.7rem;font-weight:900;padding:4px 12px;border-radius:99px;position:absolute;top:-14px;left:1.5rem;letter-spacing:.06em}
+.ai-ldr{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;gap:1rem}
+.ai-spinner{width:2.2rem;height:2.2rem;border:3px solid #e2e8f0;border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+.ai-out{font-size:.875rem;line-height:1.85;color:#1e293b;display:none}
+.ai-out strong{color:var(--teal);font-weight:800}
+.ai-out ul{padding-left:1.35rem;margin:.4rem 0}
+.ai-out li{margin-bottom:.35rem}
+.ai-out p{margin-bottom:.65rem}
+.ai-stitle{font-size:.85rem;font-weight:900;color:var(--navy);background:var(--teal2);border-left:4px solid var(--teal);padding:.45rem .75rem;border-radius:0 .4rem .4rem 0;margin:1.2rem 0 .65rem}
+
+/* ── 신뢰 지표 ── */
+.trust-g{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.25rem}
+@media(max-width:640px){.trust-g{grid-template-columns:1fr}}
+.trust-c{background:#f8fafc;border:1px solid #e2e8f0;border-radius:.875rem;padding:1.25rem;text-align:center}
+.trust-n{font-size:2rem;font-weight:900;color:var(--teal);line-height:1}
+.trust-l{font-size:.8rem;font-weight:700;color:#334155;margin-top:.35rem}
+.trust-s{font-size:.68rem;color:#94a3b8;margin-top:.15rem}
+
+/* ── 레이더 + 갭 ── */
+.funnel-wrap{display:grid;grid-template-columns:360px 1fr;gap:2rem;background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:2rem;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+@media(max-width:800px){.funnel-wrap{grid-template-columns:1fr}}
+.chart-box{display:flex;flex-direction:column;align-items:center}
+.chart-cvs{position:relative;width:100%;height:300px}
+.gap-item{display:flex;gap:.7rem;padding:.85rem 1rem;border-radius:.6rem;background:#fff8f8;border:1px solid #fecaca;margin-bottom:.65rem}
+.gap-icon{color:var(--red);font-weight:900;flex-shrink:0;margin-top:.1rem}
+.gap-t{font-weight:800;font-size:.875rem;color:#1e293b;display:block;margin-bottom:.15rem}
+.gap-d{font-size:.78rem;color:#64748b}
+.ok-box{padding:1rem;border-radius:.6rem;background:#f0fdf4;border:1px solid #bbf7d0;color:#065f46;font-weight:700;font-size:.875rem;display:none}
+
+/* ── 매몰비용 ── */
+.sunk-box{background:#fff;border:1.5px solid #fecaca;border-radius:1rem;padding:2rem;position:relative}
+.sunk-badge{position:absolute;top:-13px;left:1.5rem;background:var(--red);color:#fff;font-size:.7rem;font-weight:900;padding:3px 14px;border-radius:99px;letter-spacing:.06em}
+.sunk-diag{background:#fff5f5;border:1px solid #fecaca;border-radius:.6rem;padding:.9rem 1.1rem;margin:1rem 0;color:var(--red);font-size:.875rem}
+
+/* ── 비교 / 비용 테이블 ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
+.tbl th{background:var(--navy);color:#fff;padding:.6rem .9rem;text-align:left;font-weight:700}
+.tbl th:first-child{border-radius:.35rem 0 0 0}.tbl th:last-child{border-radius:0 .35rem 0 0}
+.tbl td{padding:.6rem .9rem;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.tbl tr:hover td{background:#f8fafc}
+.tbl tr.hl td{background:var(--teal2);font-weight:700;color:#0f5a5a}
+.bb{background:#fee2e2;color:var(--red);font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px}
+.bg{background:#d1fae5;color:var(--green);font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px}
+
+/* ── 솔루션 스텝 ── */
+.sol-g{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:700px){.sol-g{grid-template-columns:1fr}}
+.sol-c{border-radius:.85rem;padding:1.25rem}
+.sol-c.s1{background:#eff6ff;border:1.5px solid #bfdbfe}
+.sol-c.s2{background:#fff7ed;border:1.5px solid #fed7aa}
+.sol-c.s3{background:var(--teal2);border:1.5px solid #99f6e4}
+.sol-n{font-size:.7rem;font-weight:900;letter-spacing:.1em;margin-bottom:.5rem}
+.sol-c.s1 .sol-n{color:#1d4ed8}.sol-c.s2 .sol-n{color:#c2410c}.sol-c.s3 .sol-n{color:#0f766e}
+.sol-t{font-size:.93rem;font-weight:900;margin-bottom:.75rem;color:#0f172a}
+.sol-ul{list-style:none;padding:0}
+.sol-ul li{font-size:.78rem;color:#334155;padding:.18rem 0;display:flex;gap:.35rem}
+
+/* ── 리워드 배너 ── */
+.rwd{display:flex;border:2px solid var(--teal);border-radius:1rem;overflow:hidden;margin-top:1.25rem}
+.rwd-l{background:var(--teal);color:#fff;padding:1.75rem;min-width:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.rwd-r{padding:1.75rem;flex:1}
+@media(max-width:640px){.rwd{flex-direction:column}}
+
+/* ── 플랜 ── */
+.plan-wrap{background:var(--navy);border-radius:1.25rem;overflow:hidden;display:flex;flex-wrap:wrap;border:1px solid #1e3a5f;box-shadow:0 8px 32px rgba(13,33,55,.3)}
+.plan-l{flex:2;min-width:260px;padding:2.5rem;border-right:1px solid #1e3a5f}
+.plan-r{flex:1;min-width:220px;padding:2.5rem;background:#0a1628;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.plan-r::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+@media(max-width:680px){.plan-l,.plan-r{min-width:100%;border-right:none;border-top:1px solid #1e3a5f}}
+.plan-tag{font-size:.68rem;font-weight:900;letter-spacing:.12em;color:var(--teal);background:rgba(26,143,143,.15);border:1px solid rgba(26,143,143,.3);padding:3px 12px;border-radius:99px;display:inline-block;margin-bottom:.65rem}
+.plan-ttl{font-size:1.45rem;font-weight:900;color:#fff;margin-bottom:.3rem}
+.plan-sub{font-size:.78rem;color:var(--teal);font-weight:700;margin-bottom:.35rem}
+.plan-desc{font-size:.82rem;color:#94a3b8;margin-bottom:1.25rem}
+.plan-feat{display:flex;align-items:flex-start;gap:.55rem;margin-bottom:.65rem}
+.plan-feat-ico{font-size:.95rem;flex-shrink:0}
+.plan-feat-chk{color:var(--teal);font-weight:900;flex-shrink:0;margin-top:.1rem}
+.plan-feat-t{font-size:.82rem;color:#94a3b8}
+.pr-lbl{font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+.pr-old{font-size:1.1rem;color:#64748b;text-decoration:line-through;margin-bottom:.2rem}
+.pr-disc{font-size:.7rem;font-weight:900;color:var(--teal);background:rgba(26,143,143,.15);padding:3px 10px;border-radius:99px;display:inline-block;margin-bottom:1rem}
+.pr-main{font-size:2.4rem;font-weight:900;color:#fff;line-height:1}
+.pr-unit{font-size:.85rem;color:#94a3b8;font-weight:400}
+.pr-note{font-size:.7rem;color:#475569;margin-top:.35rem}
+.pr-roi{font-size:.78rem;color:#5eead4;background:rgba(26,143,143,.12);border:1px solid rgba(26,143,143,.25);padding:.6rem .9rem;border-radius:.5rem;margin:1rem 0;line-height:1.5}
+
+/* ── CTA 그룹 (플랜 하단) ── */
+.cta-group{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1.5rem;width:100%}
+@media(max-width:640px){.cta-group{grid-template-columns:1fr}}
+.btn-cta{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:1rem;border-radius:.75rem;font-weight:800;font-size:.95rem;cursor:pointer;border:none;text-decoration:none;transition:transform .2s;font-family:inherit}
+.btn-cta:hover{transform:translateY(-2px)}
+.btn-phone{background:#1e293b;color:#fff}
+.btn-kakao{background:#FEE500;color:#191919}
+.btn-web{background:var(--teal);color:#fff}
+.back-btn{width:100%;background:transparent;border:1px solid #334155;color:#64748b;font-weight:700;font-size:.82rem;padding:.75rem;border-radius:.75rem;cursor:pointer;margin-top:.75rem;font-family:inherit;transition:all .2s}
+.back-btn:hover{border-color:#64748b;color:#94a3b8}
+
+/* ── 플로팅 바 (항상 하단 고정) ── */
+.float-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(13,33,55,.97);border-top:2px solid var(--teal);padding:.65rem 1rem;z-index:300;backdrop-filter:blur(8px)}
+.float-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:.6rem}
+.float-logo{font-size:.8rem;font-weight:900;color:#fff;white-space:nowrap;margin-right:.25rem}
+.float-logo em{color:var(--teal);font-style:normal}
+.fbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.6rem .5rem;border-radius:.6rem;border:none;cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:700;text-decoration:none;transition:all .2s;white-space:nowrap}
+.fb-kakao{background:#FEE500;color:#3A1D1D}
+.fb-kakao:hover{background:#FFD900}
+.fb-call{background:#1e3a5f;color:#fff;border:1px solid #334155}
+.fb-call:hover{background:#253d5b}
+.fb-web{background:var(--teal);color:#fff}
+.fb-web:hover{background:#148080}
+@media(max-width:400px){.float-logo{display:none}}
+
+/* ── 토스트 ── */
+.toast{position:fixed;bottom:72px;right:1.5rem;background:var(--teal);color:#fff;padding:.85rem 1.2rem;border-radius:.75rem;font-weight:700;font-size:.875rem;transform:translateY(120%);transition:transform .3s;z-index:9999;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.on{transform:translateY(0)}
+.toast.err{background:var(--red)}
+
+/* ── 내부용 태그 ── */
+.int-tag{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:.68rem;font-weight:900;padding:2px 8px;border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- 설정 블록 -->
+<script>
+// ────────────────────────────────────
+//  설정값 — 이 블록만 수정하세요
+// ────────────────────────────────────
+const GS_URL      = "https://script.google.com/macros/s/AKfycbzgbqG8Zi9ErJWIEi0vQLVjimzyIx-rCRBzZVVZ5q9oHPcgXA7Nhxj2Jj_Elv3TjW0z/exec";
+const GEMINI_KEY  = "";   // Gemini API Key (재발급 후 입력, 없어도 정적 분석으로 대체됨)
+const KAKAO_LINK  = "https://pf.kakao.com/_nraxhX/friend";
+const PHONE_NUM   = "01038443875";
+const WEB_LINK    = "https://medidkr.com";
+const IS_SALES    = false; // 영업용=true, 온라인=false
+
+const PKG = {
+  low:  {title:"MEDID x MCG Foundation", sub:"기초 인프라 확립",   desc:"결제 이탈을 막는 필수 결제망과 다국어 기반을 먼저 다집니다.",   setup:"500,000",   disc:"오늘 상담 확정 시 무상지원",    monthly:"390,000",   roi:"월 외국인 10명 유입 시 손익분기 (객단가 4만원 기준)", feats:[{i:"💳",t:"QR 간편결제(알리/라인페이) 단말기 무상 세팅"},{i:"🌏",t:"MEDID 플랫폼 다국어 브랜드·메뉴 페이지 제작"},{i:"📅",t:"선결제 글로벌 예약 시스템 (No-show 방지)"},{i:"✍️",t:"전문 번역가 감수 다국어 텍스트 제작"}]},
+  mid:  {title:"MEDID x MCG Growth",     sub:"메가 트래픽 부스팅", desc:"단단한 인프라 위에 현지 맞춤형 마케팅 트래픽을 쏟아붓습니다.", setup:"1,500,000", disc:"오늘 상담 확정 시 전액면제",   monthly:"1,200,000", roi:"월 외국인 30명 이상 유입 시 손익분기 (객단가 4만원 기준)", feats:[{i:"🔧",t:"Foundation 패키지 인프라 무상 포함"},{i:"🗺️",t:"구글맵·디엔핑 상장 관리 및 MEO 최적화"},{i:"📱",t:"타겟 국가 SNS 공식 채널 관리 2개국"},{i:"🎁",t:"MEDID 리워드 시스템 연동 재방문 프로모션"}]},
+  high: {title:"MEDID x MCG Dominance",  sub:"지역 상권 완전 장악", desc:"메가 인플루언서와 퍼포먼스 광고로 부산 내 압도적 1위로 만듭니다.", setup:"3,000,000", disc:"오늘 상담 확정 시 전액면제",   monthly:"3,500,000", roi:"월 외국인 90명 이상 유입 시 손익분기 (객단가 4만원 기준)", feats:[{i:"📦",t:"Growth 패키지 전체 포함"},{i:"⭐",t:"매월 메가 인플루언서 팸투어 풀-대행"},{i:"📢",t:"샤오홍슈/인스타 스폰서드 광고비 직접 집행"},{i:"👑",t:"외국인 전용 고단가 VIP 패키지 기획"},{i:"📊",t:"월간 ROI 성과 대면 브리핑"}]},
+  none: {title:"MEDID x MCG Growth",     sub:"ROI 검증 추천 플랜", desc:"3개월 성과 데이터 확인 후 결정 — 가장 리스크 없는 시작법.",   setup:"1,500,000", disc:"첫 계약 확정 시 셋업비 전액면제", monthly:"1,200,000", roi:"3개월 성과 보장 — 외국인 유입 실데이터 투명 제공", feats:[{i:"🔧",t:"Foundation 패키지 인프라 무상 포함"},{i:"📈",t:"3개월 성과 보장: 외국인 유입 데이터 제공"},{i:"📱",t:"타겟 국가 SNS 공식 채널 관리 2개국"},{i:"🎁",t:"MEDID 리워드 시스템 연동 프로모션"}]}
+};
+</script>
+
+<!-- 헤더 -->
+<header class="hdr">
+  <div class="hdr-in">
+    <div style="display:flex;align-items:center;gap:.6rem">
+      <span class="logo">MEDID <em>x</em> MCG</span>
+      <span class="ver" id="ver_badge">무료 진단</span>
+    </div>
+    <span class="int-tag" id="int_tag" style="display:none">🔒 내부 전용</span>
+  </div>
+</header>
+
+<!-- 탭바 -->
+<div class="tabbar">
+  <div class="tabbar-in">
+    <button class="t-btn on" id="btn-tab-diag" onclick="goTab('diag')">🔍 1. 글로벌 퍼널 진단</button>
+    <button class="t-btn locked" id="btn-tab-rpt" onclick="goTab('rpt')">📊 2. AI 전략 리포트</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ══ 탭1: 진단 ══ -->
+<div id="sec-diag" class="sec on">
+
+  <div class="hero">
+    <div class="hero-in">
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
+        <span class="hbadge">🌏 MEDID x MCG | Full-Funnel Diagnosis</span>
+        <span class="hbadge" style="background:rgba(212,148,26,.3);border-color:rgba(212,148,26,.5);color:#fcd34d" id="free_badge">✅ 무료</span>
+        <span class="hbadge" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff" id="time_badge">⏱ 2분</span>
+      </div>
+      <h1>글로벌 마케팅 풀퍼널 진단</h1>
+      <p>외국인 손님이 왜 안 오는지, 왜 와서 돈을 안 쓰는지 근본 원인을 파악합니다.<br>
+      Traffic → Conversion → Retention 전 구간을 점검하고 AI CMO가 맞춤 전략을 생성합니다.</p>
+    </div>
+  </div>
+
+  <!-- 내부: 영업 담당자 (IS_SALES=true일 때만 노출) -->
+  <div class="card" id="sales_card" style="display:none">
+    <div class="card-hd gray">
+      <span>📋</span><span class="card-t gray">내부용 — 영업 담당자 정보</span>
+      <span class="int-tag" style="margin-left:auto;font-size:.62rem">고객 미노출</span>
+    </div>
+    <div class="card-bd">
+      <div class="g3">
+        <div><label class="lbl">담당자 이름</label><input id="s_name" class="ipt" placeholder="김철수"></div>
+        <div><label class="lbl">담당자 연락처</label><input id="s_phone" class="ipt" placeholder="010-0000-0000"></div>
+        <div><label class="lbl">미팅 방식</label>
+          <select id="s_ch" class="sel">
+            <option value="방문 미팅">방문 미팅</option>
+            <option value="전화 상담">전화 상담</option>
+            <option value="SNS 인바운드">SNS 인바운드</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="card-hd">
+      <span style="font-size:1.35rem">🏢</span>
+      <span class="card-t">STEP 1. 업체 기초 & 과거 마케팅 매몰비용 분석</span>
+    </div>
+    <div class="card-bd" style="display:flex;flex-direction:column;gap:1.75rem">
+
+      <div class="g4">
+        <div style="grid-column:span 2">
+          <label class="lbl req">상호명</label>
+          <input id="biz_name" class="ipt" placeholder="예: 해운대 뷰티클리닉 / 서면 국밥">
+          <p id="e_name" class="emsg">상호명을 입력해 주세요.</p>
+        </div>
+        <div>
+          <label class="lbl req">연락처</label>
+          <input id="biz_phone" class="ipt" placeholder="010-0000-0000">
+          <p id="e_phone" class="emsg">연락처를 입력해 주세요.</p>
+        </div>
+        <div>
+          <label class="lbl">업종</label>
+          <select id="biz_type" class="sel">
+            <option value="의료(성형/피부/치과)">의료 (성형/피부/치과/안과)</option>
+            <option value="뷰티(헤어/에스테틱)">뷰티 (헤어/에스테틱/네일)</option>
+            <option value="F&B(맛집/카페)">F&B (맛집/카페/주점)</option>
+            <option value="관광(체험/숙박)">관광/체험/숙박</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div>
+          <label class="lbl">위치 (부산 구·군)</label>
+          <select id="biz_dist" class="sel">
+            <option value="해운대구">해운대구 (해운대/센텀/마린시티)</option>
+            <option value="부산진구">부산진구 (서면/전포)</option>
+            <option value="중구">중구 (남포동/광복/자갈치)</option>
+            <option value="수영구">수영구 (광안리/민락)</option>
+            <option value="동래구">동래구 (온천장/동래)</option>
+            <option value="남구">남구 (경성대/대연)</option>
+            <option value="기장군">기장군 (기장/일광)</option>
+            <option value="기타">기타 구·군</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">상세 주소 (선택)</label>
+          <input id="biz_addr" class="ipt" placeholder="예: 해운대해변로 30">
+        </div>
+      </div>
+
+      <div>
+        <label class="lbl req">핵심 타겟 국가 (다중선택)</label>
+        <p class="hint" style="margin-bottom:.75rem">선택 국가 기준으로 AI가 맞춤 SNS 전략을 제안합니다</p>
+        <div class="opt-g">
+          <label class="opt-lbl"><input type="checkbox" name="tgt" value="CN" class="opt-inp"><div class="opt-box"><span class="opt-flag">🇨🇳</span><span class="opt-nm">중국 (요우커)</span></div></label>
+          <label class="opt-lbl"><input type="checkbox" name="tgt" value="JP" class="opt-inp"><div class="opt-box"><span class="opt-flag">🇯🇵</span><span class="opt-nm">일본 (개별관광)</span></div></label>
+          <label class="opt-lbl"><input type="checkbox" name="tgt" value="TW" class="opt-inp"><div class="opt-box"><span class="opt-flag">🇹🇼</span><span class="opt-nm">대만/홍콩</span></div></label>
+          <label class="opt-lbl"><input type="checkbox" name="tgt" value="EN" class="opt-inp"><div class="opt-box"><span class="opt-flag">🌐</span><span class="opt-nm">영어권/기타</span></div></label>
+        </div>
+        <p id="e_tgt" class="emsg">타겟 국가를 최소 1개 선택해 주세요.</p>
+      </div>
+
+      <div>
+        <label class="lbl" style="color:var(--red)">과거 외국인 마케팅 예산 지출 경험</label>
+        <p class="hint" style="margin-bottom:.75rem">이전에 대행사·인플루언서·광고에 지출한 적 있습니까?</p>
+        <div class="radio-row">
+          <label class="r-lbl"><input type="radio" name="hist" value="no" class="r-inp" checked><div class="r-box">아니오 (지출 없음)</div></label>
+          <label class="r-lbl"><input type="radio" name="hist" value="yes" class="r-inp"><div class="r-box danger">예 (예산 지출 경험 있음)</div></label>
+        </div>
+        <div id="sub_hist" class="subp">
+          <div class="g3">
+            <div><label class="lbl">지출 채널</label>
+              <select id="hist_where" class="sel">
+                <option value="agency">종합 마케팅 대행사</option>
+                <option value="influencer">인플루언서/KOL</option>
+                <option value="ads">플랫폼 스폰서드 광고</option>
+              </select>
+            </div>
+            <div><label class="lbl">실패 원인</label>
+              <select id="hist_fail" class="sel">
+                <option value="방문(트래픽) 자체가 없었다">방문 자체가 없었다</option>
+                <option value="언어/결제 불편으로 객단가가 낮았다">결제 불편으로 매출이 낮았다</option>
+                <option value="일회성 방문에 그치고 리뷰가 없었다">재방문·리뷰가 없었다</option>
+              </select>
+            </div>
+            <div><label class="lbl">월 지출 규모</label>
+              <select id="hist_amt" class="sel">
+                <option value="50만 미만">50만원 미만</option>
+                <option value="50~200만">50~200만원</option>
+                <option value="200만 이상">200만원 이상</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="card-hd blue">
+      <span style="font-size:1.35rem">🌐</span>
+      <span class="card-t blue">STEP 2. 글로벌 플랫폼 인프라 진단 (Traffic)</span>
+    </div>
+    <div class="card-bd">
+      <p class="hint" style="margin-bottom:1.25rem;font-weight:700;color:#475569">현재 보유·관리 중인 플랫폼을 모두 체크하고 상태를 진단해 주세요</p>
+      <div class="plat-g">
+
+        <div class="plat-item">
+          <label class="plat-lbl"><input type="checkbox" id="p_google" class="plat-chk">
+            <span style="font-size:1.4rem">🗺️</span>
+            <div><span class="plat-nm">Google Maps (구글맵)</span><span class="plat-sub-nm">일본·영어권 필수 — 검색 첫 화면</span></div>
+          </label>
+          <div id="sub_google" class="plat-sub">
+            <label class="lbl" style="font-size:.78rem">관리 상태</label>
+            <select id="google_st" class="sel" style="font-size:.83rem">
+              <option value="unclaimed">소유권 방치 / 관리 안 됨</option>
+              <option value="bad">평점 4.0 미만 (악성 리뷰 있음)</option>
+              <option value="good">평점 4.5 이상 (관리 철저)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="plat-item cn">
+          <label class="plat-lbl"><input type="checkbox" id="p_baidu" class="plat-chk">
+            <span style="font-size:1.4rem">🔴</span>
+            <div>
+              <span class="plat-nm cn">바이두맵 + 가오더맵<span class="tag-cn">중국 전용</span></span>
+              <span class="plat-sub-nm">중국 관광객 99% 사용 — 구글맵은 중국서 차단</span>
+            </div>
+          </label>
+          <div id="sub_baidu" class="plat-sub cn-sub">
+            <label class="lbl" style="font-size:.78rem">등록 상태</label>
+            <select id="baidu_st" class="sel" style="font-size:.83rem">
+              <option value="none">미등록 (중국인에게 완전 비가시)</option>
+              <option value="reg">등록만 됨 / 정보 부정확</option>
+              <option value="good">등록 + 중국어 정보 완비</option>
+            </select>
+            <p class="cn-note">💡 중국에서 구글맵은 차단됩니다. 바이두맵 미등록 = 중국 관광객에게 존재하지 않는 가게입니다.</p>
+          </div>
+        </div>
+
+        <div class="plat-item">
+          <label class="plat-lbl"><input type="checkbox" id="p_ig" class="plat-chk">
+            <span style="font-size:1.4rem">📸</span>
+            <div><span class="plat-nm">Instagram (인스타그램)</span><span class="plat-sub-nm">일본·대만 비주얼 검색 핵심</span></div>
+          </label>
+          <div id="sub_ig" class="plat-sub">
+            <label class="lbl" style="font-size:.78rem">외국어 콘텐츠 활용도</label>
+            <select id="ig_st" class="sel" style="font-size:.83rem">
+              <option value="none">한국어만 (외국인 유입 불가)</option>
+              <option value="some">가끔 영어 해시태그</option>
+              <option value="active">다국어 릴스·스토리 운영 중</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="plat-item cn">
+          <label class="plat-lbl"><input type="checkbox" id="p_xhs" class="plat-chk">
+            <span style="font-size:1.4rem">📕</span>
+            <div>
+              <span class="plat-nm cn">샤오홍슈 (小红书)<span class="tag-cn">중국 전용</span></span>
+              <span class="plat-sub-nm">중국 MZ세대 1순위 — 월 2억명</span>
+            </div>
+          </label>
+          <div id="sub_xhs" class="plat-sub cn-sub">
+            <label class="lbl" style="font-size:.78rem">계정 운영 현황</label>
+            <select id="xhs_st" class="sel" style="font-size:.83rem">
+              <option value="none">계정 없음</option>
+              <option value="basic">기본 계정만 (거의 미운영)</option>
+              <option value="active">KOC 활용·공식 계정 활성화</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="plat-item">
+          <label class="plat-lbl"><input type="checkbox" id="p_x" class="plat-chk">
+            <span style="font-size:1.2rem;font-weight:900">𝕏</span>
+            <div><span class="plat-nm">X (Twitter)</span><span class="plat-sub-nm">일본 실시간 맛집·후기 검색</span></div>
+          </label>
+          <div id="sub_x" class="plat-sub">
+            <select id="x_st" class="sel" style="font-size:.83rem">
+              <option value="none">계정 없음</option>
+              <option value="small">팔로워 1,000 미만</option>
+              <option value="active">1,000+ 일본어 운영 중</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="plat-item">
+          <label class="plat-lbl"><input type="checkbox" id="p_trip" class="plat-chk">
+            <span style="font-size:1.4rem">🦉</span>
+            <div><span class="plat-nm">TripAdvisor / 디엔핑 (大众点评)</span><span class="plat-sub-nm">글로벌 통합 리뷰 — 중국 필수</span></div>
+          </label>
+          <div id="sub_trip" class="plat-sub">
+            <select id="trip_st" class="sel" style="font-size:.83rem">
+              <option value="none">미등록</option>
+              <option value="reg">등록만 / 방치</option>
+              <option value="active">적극 관리 (리뷰 응대 포함)</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+      <div style="margin-top:1rem;padding:.9rem 1rem;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:.6rem">
+        <label style="display:flex;align-items:center;gap:.6rem;cursor:pointer">
+          <input type="checkbox" id="p_none" style="width:1.05rem;height:1.05rem;accent-color:var(--red)">
+          <span style="font-weight:800;color:var(--red);font-size:.875rem">🚫 해외 플랫폼 전혀 없음 (마케팅 인프라 제로)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card" style="border-color:#fed7aa;border-width:2px">
+    <div class="card-hd orange">
+      <div style="display:flex;align-items:center;gap:.7rem">
+        <span style="font-size:1.35rem">🛠️</span>
+        <span class="card-t orange">STEP 3. 결제 & 다국어 수용 태세 (Conversion)</span>
+      </div>
+      <span style="background:#ea580c;color:#fff;font-size:.68rem;font-weight:900;padding:3px 10px;border-radius:99px;letter-spacing:.06em">수익 창출 핵심 구간</span>
+    </div>
+    <div class="card-bd">
+      <div class="g2">
+        <div>
+          <label class="lbl">Q1. 매장 다국어 메뉴·안내 수준</label>
+          <p class="hint">외국인이 고단가 상품을 스스로 이해하고 결제할 수 있습니까?</p>
+          <select id="lang_menu" class="sel">
+            <option value="none">없음 / 한국어뿐 (사진 보고 대충 주문)</option>
+            <option value="papago">번역기 의존 (오역 多, 전문 셀링 불가)</option>
+            <option value="pro">전문가 감수 완료 (정확한 설명 가능)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" style="color:var(--teal)">Q2. 해외 간편결제 (알리페이/라인페이 등)</label>
+          <p class="hint">중국·대만 고객은 QR결제 불가 시 문 앞에서 이탈합니다.</p>
+          <select id="pay_qr" class="sel" style="border-color:var(--teal)">
+            <option value="none">전혀 지원 안함 (현금/일반카드만)</option>
+            <option value="partial">일부 도입 (간헐적 오류)</option>
+            <option value="full">전용 단말기 완비 (안정 결제)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Q3. 사전 예약금 수취 (노쇼 방지)</label>
+          <select id="res_noshow" class="sel">
+            <option value="no">수취 불가 (인스타DM → 노쇼 무방비)</option>
+            <option value="yes">글로벌 예약 시스템으로 수취 중</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Q4. 결제 시 외국인의 주된 고충</label>
+          <select id="pay_issue" class="sel">
+            <option value="card_error">해외 신용카드(Visa/Master) 오류 잦음</option>
+            <option value="cash">현금 의존으로 환전·거스름돈 불편</option>
+            <option value="good">결제 문제 없음</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 예산 + 제출 -->
+  <div class="budget-bar">
+    <div class="bgt-wrap">
+      <div class="bgt-lbl">월 마케팅 가용 예산</div>
+      <select id="budget" class="bgt-sel" onchange="onBgt()">
+        <option value="none">예산 미정 (ROI 검증 후 결정)</option>
+        <option value="low">50만원 미만 — 기초 인프라</option>
+        <option value="mid">100~200만원 — 트래픽 부스팅</option>
+        <option value="high">300만원 이상 — 풀패키지 장악</option>
+      </select>
+      <p id="bgt_hint" style="display:none;font-size:.75rem;color:#5eead4;margin-top:.45rem">💡 3개월 성과 데이터 먼저 확인 후 결정 — 가장 리스크 없는 시작법</p>
+      <p style="font-size:.72rem;color:#475569;margin-top:.35rem">입력 정보는 MEDID x MCG 컨설팅 목적으로만 사용됩니다</p>
+    </div>
+    <button class="sub-btn" id="sub_btn" onclick="runDiag()">
+      <span id="btn_txt">✨ 무료 AI 전략 리포트 받기</span>
+      <span id="btn_spn" class="spin"></span>
+    </button>
+  </div>
+
+</div><!-- /sec-diag -->
+
+<!-- ══ 탭2: 리포트 ══ -->
+<div id="sec-rpt" class="sec">
+  <div style="border-radius:1.25rem;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08)">
+
+    <!-- 리포트 히어로 -->
+    <div class="rpt-hero">
+      <div class="rpt-hero-in">
+        <span style="font-size:.68rem;font-weight:900;letter-spacing:.12em;color:var(--teal);background:rgba(26,143,143,.2);border:1px solid rgba(26,143,143,.4);padding:4px 14px;border-radius:99px;display:inline-block;margin-bottom:.9rem">MEDID x MCG | FULL-FUNNEL AUDIT REPORT</span>
+        <h1><span id="r_name" style="color:#5eead4"></span><br>글로벌 마케팅 수익성 진단 리포트</h1>
+        <p style="color:rgba(255,255,255,.55);font-size:.875rem;margin:.4rem 0 0">기존 마케팅 매몰비용 분석 · 결제/전환 인프라 재설계 · 맞춤 성장 전략</p>
+        <div class="rpt-meta">
+          <div class="rpt-meta-item"><span>컨설팅 기관</span><span>MEDID x MCG</span></div>
+          <div class="rpt-meta-item"><span>진단일</span><span id="r_date"></span></div>
+          <div class="rpt-meta-item"><span>업체 위치</span><span id="r_dist" style="color:#5eead4"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rpt-body">
+
+      <!-- 신뢰 지표 -->
+      <div>
+        <div class="sec-ttl"><div class="sec-num teal">★</div><h2 class="sec-h">MEDID x MCG 신뢰 지표</h2></div>
+        <div class="trust-g">
+          <div class="trust-c"><div class="trust-n">200+</div><div class="trust-l">부산 파트너 업체</div><div class="trust-s">2025년 기준</div></div>
+          <div class="trust-c"><div class="trust-n" style="font-size:1.3rem;line-height:1.3">3개<br>시장</div><div class="trust-l">중국·일본·대만 동시 커버</div><div class="trust-s">국내 유일 부산 특화</div></div>
+          <div class="trust-c"><div class="trust-n" style="font-size:1.1rem;line-height:1.3">부산<br>전문</div><div class="trust-l">서울 대행사와 근본적 차이</div><div class="trust-s">현지 데이터·네트워크 보유</div></div>
+        </div>
+        <div style="background:var(--teal2);border:1px solid #99f6e4;border-radius:.75rem;padding:1rem 1.25rem;font-size:.845rem;color:#0f5a5a;font-weight:600;line-height:1.7">
+          💡 서울 중심 대행사들은 부산 현지 데이터가 없습니다. MEDID x MCG는 <strong>부산에서만 중국·일본·대만 3개 시장을 동시에 커버하는 국내 유일 부산 특화 글로벌 마케팅 에이전시</strong>입니다.
+        </div>
+      </div>
+
+      <!-- AI CMO 분석 -->
+      <div>
+        <div class="ai-box">
+          <span class="ai-badge">✨ AI CMO 실시간 맞춤 전략</span>
+          <div id="ai_ldr" class="ai-ldr">
+            <div class="ai-spinner"></div>
+            <p style="color:var(--teal);font-weight:700;font-size:.875rem">입력하신 데이터 기반으로 AI가 인사이트를 도출 중입니다...</p>
+          </div>
+          <div id="ai_out" class="ai-out"></div>
+        </div>
+      </div>
+
+      <!-- 01 퍼널 건강도 -->
+      <div>
+        <div class="sec-ttl"><div class="sec-num teal">01</div><h2 class="sec-h">현재 글로벌 퍼널 건강도 분석</h2></div>
+        <div class="funnel-wrap">
+          <div class="chart-box">
+            <div class="chart-cvs"><canvas id="radarChart"></canvas></div>
+            <div style="margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:.6rem;padding:.75rem 1rem;width:100%;text-align:center">
+              <p style="font-size:.7rem;font-weight:900;color:#94a3b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.3rem">CMO's Note</p>
+              <p style="font-size:.78rem;color:#64748b;line-height:1.6">결제/언어(하단) 점수가 낮으면 상단 광고비 효율이 <strong style="color:var(--red)">0에 수렴</strong>합니다. 밑빠진 독에 물 붓기를 먼저 멈춰야 합니다.</p>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:.8rem;font-weight:900;color:var(--red);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem">⚠️ 핵심 매출 누수 지점 (Bottlenecks)</h3>
+            <div id="gap_list"></div>
+            <div id="no_gap" class="ok-box">✅ 주요 인프라가 잘 갖춰져 있습니다. 이제 트래픽 확장과 리텐션 강화 단계입니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 매몰비용 -->
+      <div id="sunk_sec" style="display:none">
+        <div class="sec-ttl"><div class="sec-num red">!</div><h2 class="sec-h">과거 마케팅 예산이 '매출'로 안 이어진 이유</h2></div>
+        <div class="sunk-box">
+          <span class="sunk-badge">🚨 팩트 체크</span>
+          <p style="font-size:.9rem;color:#334155;margin:.5rem 0 .75rem">마케팅에 돈을 써도 효과가 없었던 이유는 <strong>대행사나 예산의 문제가 아닙니다.</strong></p>
+          <div class="sunk-diag" id="sunk_diag"></div>
+          <p style="font-size:.82rem;font-weight:800;color:#334155;margin-top:1.25rem;margin-bottom:.6rem">기존 방식 vs MEDID x MCG 방식 비교</p>
+          <table class="tbl">
+            <tr><th>항목</th><th>기존 대행사</th><th style="color:#5eead4">MEDID x MCG</th></tr>
+            <tr><td>광고 방식</td><td><span class="bb">단발성 홍보</span></td><td style="color:var(--green);font-weight:700">풀퍼널 완성 후 트래픽 투입</td></tr>
+            <tr><td>결제 지원</td><td><span class="bb">미지원 → 이탈</span></td><td style="color:var(--green);font-weight:700">알리/라인페이 완전 연동</td></tr>
+            <tr><td>재방문 유도</td><td><span class="bb">없음</span></td><td style="color:var(--green);font-weight:700">리워드 포인트 자동 발급</td></tr>
+            <tr><td>성과 측정</td><td><span class="bb">노출수만 보고</span></td><td style="color:var(--green);font-weight:700">실방문자·결제액 데이터 제공</td></tr>
+            <tr class="hl"><td><strong>핵심 차이</strong></td><td>밑빠진 독에 물 붓기</td><td><strong>독을 먼저 메우고 물을 부음</strong></td></tr>
+          </table>
+          <p style="color:var(--teal);font-weight:700;font-size:.875rem;margin-top:1rem">✅ MEDID x MCG는 하단 퍼널(결제·다국어)의 구멍을 먼저 완벽히 메운 후 트래픽을 투입하여, 마케팅 비용을 100% 회수시킵니다.</p>
+        </div>
+      </div>
+
+      <!-- 02 솔루션 -->
+      <div>
+        <div class="sec-ttl"><div class="sec-num teal">02</div><h2 class="sec-h">매출 극대화 솔루션 — MEDID x MCG 3-Steps</h2></div>
+        <div class="sol-g">
+          <div class="sol-c s1">
+            <div class="sol-n">STEP 1 — TRAFFIC</div>
+            <div class="sol-t">🌐 글로벌 노출 인프라 구축</div>
+            <ul class="sol-ul">
+              <li><span>✔</span>구글맵 소유권 확보 및 MEO 최적화</li>
+              <li><span>✔</span>바이두맵·가오더맵 중국 지도 등록</li>
+              <li><span>✔</span>샤오홍슈·인스타 현지 채널 개설</li>
+              <li><span>✔</span>타겟 국가별 해시태그 전략 적용</li>
+            </ul>
+          </div>
+          <div class="sol-c s2">
+            <div class="sol-n">STEP 2 — CONVERSION</div>
+            <div class="sol-t">💳 결제·언어 장벽 완전 제거</div>
+            <ul class="sol-ul">
+              <li><span>✔</span>알리페이·라인페이 QR 단말기 세팅</li>
+              <li><span>✔</span>전문가 감수 다국어 메뉴 제작</li>
+              <li><span>✔</span>선결제 글로벌 예약 시스템 구축</li>
+              <li><span>✔</span>해외 카드 결제 오류 완전 해소</li>
+            </ul>
+          </div>
+          <div class="sol-c s3">
+            <div class="sol-n">STEP 3 — RETENTION</div>
+            <div class="sol-t">🔄 재방문·리뷰 생태계 설계</div>
+            <ul class="sol-ul">
+              <li><span>✔</span>MEDID 리워드 포인트 자동 적립</li>
+              <li><span>✔</span>리뷰 작성 자동 유도 프로세스</li>
+              <li><span>✔</span>VIP 고단가 패키지 셀링 기획</li>
+              <li><span>✔</span>부산 가맹점 낙수 효과 창출</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rwd">
+          <div class="rwd-l">
+            <div style="font-size:2.4rem;margin-bottom:.5rem">🔄</div>
+            <div style="font-weight:900;font-size:.975rem;line-height:1.4">마케팅비 100% 회수<br>리워드 생태계</div>
+            <div style="font-size:.68rem;color:rgba(255,255,255,.65);margin-top:.4rem">MEDID x MCG Only</div>
+          </div>
+          <div class="rwd-r">
+            <h4 style="font-weight:800;font-size:.975rem;color:#0f172a;margin-bottom:.7rem">일회성 트래픽을 '무한 재방문'으로 만드는 Lock-in 기술</h4>
+            <p style="font-size:.845rem;color:#475569;line-height:1.75;margin-bottom:1rem">알리/라인페이로 결제한 외국인에게 <strong>결제액의 5~10%를 포인트로 즉시 페이백</strong>합니다. 이 포인트는 부산 내 MEDID x MCG 가맹점에서만 사용 가능하여, <strong>고객이 돈을 쓰러 다시 돌아오는 완벽한 낙수효과</strong>를 창출합니다.</p>
+            <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+              <span style="font-size:.72rem;font-weight:700;border:1px solid var(--teal);color:var(--teal);padding:2px 9px;border-radius:99px;background:var(--teal2)">결제 수수료 방어</span>
+              <span style="font-size:.72rem;font-weight:700;border:1px solid var(--teal);color:var(--teal);padding:2px 9px;border-radius:99px;background:var(--teal2)">리뷰 자동 유도</span>
+              <span style="font-size:.72rem;font-weight:700;border:1px solid var(--teal);color:var(--teal);padding:2px 9px;border-radius:99px;background:var(--teal2)">재방문율 3.2배↑</span>
+              <span style="font-size:.72rem;font-weight:700;border:1px solid var(--gold);color:var(--gold);padding:2px 9px;border-radius:99px;background:var(--gold2)">부산 독점 생태계</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 비용 합리성 -->
+      <div>
+        <div class="sec-ttl"><div class="sec-num gold">₩</div><h2 class="sec-h">비용 합리성 — "왜 이 금액이 맞습니까?"</h2></div>
+        <div style="background:var(--gold2);border:1.5px solid #fcd34d;border-radius:1rem;padding:1.5rem;margin-bottom:1rem">
+          <p style="font-size:.875rem;font-weight:700;color:#78350f;margin-bottom:.85rem">📊 시장 단가 비교 (2025년 기준, 부산 외국인 관광 시장)</p>
+          <table class="tbl">
+            <tr><th>서비스 항목</th><th>일반 시장 단가</th><th style="color:#fcd34d">MEDID x MCG</th><th>절감 효과</th></tr>
+            <tr><td>인플루언서 1회 협찬</td><td>50~200만원/회 (1회성)</td><td style="color:var(--green);font-weight:700">월정액 내 무제한 포함</td><td><span class="bg">절감</span></td></tr>
+            <tr><td>다국어 메뉴 제작</td><td>30~80만원 (제작비만)</td><td style="color:var(--green);font-weight:700">무상 제작·유지보수</td><td><span class="bg">절감</span></td></tr>
+            <tr><td>QR결제 단말기 세팅</td><td>10~30만원 + 수수료</td><td style="color:var(--green);font-weight:700">무상 세팅</td><td><span class="bg">절감</span></td></tr>
+            <tr><td>SNS 채널 관리 (1개국)</td><td>50~150만원/월</td><td style="color:var(--green);font-weight:700">2개국 포함</td><td><span class="bg">50% 절감</span></td></tr>
+            <tr class="hl"><td><strong>합산 시장가</strong></td><td colspan="2"><strong>최소 200~600만원/월</strong></td><td><strong style="color:var(--teal)">MEDID는 절반 이하</strong></td></tr>
+          </table>
+        </div>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:.75rem;padding:1rem 1.25rem;font-size:.845rem;color:#065f46;line-height:1.7">
+          💡 <strong>손익분기 시뮬레이션:</strong> Growth 플랜(월 120만원) 기준, 외국인 객단가 평균 40,000원이면 <strong>월 30명 유입이면 손익분기 달성</strong>. 부산 해운대 기준 현실적으로 달성 가능한 목표입니다.
+        </div>
+      </div>
+
+      <!-- 03 맞춤 플랜 -->
+      <div>
+        <div class="sec-ttl"><div class="sec-num teal">03</div><h2 class="sec-h">데이터 기반 맞춤 제안 플랜</h2></div>
+        <div class="plan-wrap">
+          <div class="plan-l">
+            <span class="plan-tag">MATCHED PLAN — AI 진단 결과 매칭</span>
+            <h3 id="pl_title" class="plan-ttl"></h3>
+            <p id="pl_sub"  class="plan-sub"></p>
+            <p id="pl_desc" class="plan-desc"></p>
+            <p style="font-size:.7rem;font-weight:900;color:#475569;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem">포함 내역 (Deliverables)</p>
+            <div id="pl_feats"></div>
+            <div id="pl_roi" class="pr-roi"></div>
+          </div>
+          <div class="plan-r">
+            <div style="margin-bottom:1.5rem;width:100%;border-bottom:1px solid #1e3a5f;padding-bottom:1.5rem">
+              <div class="pr-lbl">초기 셋업비 (1회)</div>
+              <div id="pl_setup" class="pr-old"></div>
+              <div id="pl_disc"  class="pr-disc"></div>
+            </div>
+            <div style="width:100%">
+              <div class="pr-lbl">월 이용료</div>
+              <div id="pl_monthly" class="pr-main"></div>
+              <div class="pr-note">원/월 · VAT 별도 · 6개월 약정</div>
+            </div>
+            <!-- CTA 3버튼 -->
+            <div class="cta-group">
+              <a id="cta_phone" href="#" class="btn-cta btn-phone">📞 전화 상담</a>
+              <a id="cta_kakao" href="#" class="btn-cta btn-kakao" target="_blank">💬 카카오 문의</a>
+              <a id="cta_web"   href="#" class="btn-cta btn-web"   target="_blank">🌐 홈페이지</a>
+            </div>
+            <button class="back-btn" onclick="goTab('diag')">← 진단 내용 다시 수정하기</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /rpt-body -->
+  </div>
+</div><!-- /sec-rpt -->
+</div><!-- /wrap -->
+
+<!-- 플로팅 CTA 바 (항상 고정) -->
+<div class="float-bar">
+  <div class="float-in">
+    <span class="float-logo">MEDID <em>x</em> MCG</span>
+    <a href="https://medidkr.com" target="_blank" class="fbtn fb-web">🌐 홈페이지</a>
+    <a id="fb_kakao" href="https://pf.kakao.com/_nraxhX/friend" target="_blank" class="fbtn fb-kakao">💬 카카오 상담</a>
+    <a href="tel:01038443875" class="fbtn fb-call">📞 전화 상담</a>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- JS -->
+<script>
+// 초기화 (IS_SALES 기반 UI 분기)
+(function init() {
+  if (IS_SALES) {
+    document.getElementById('ver_badge').textContent = '영업용';
+    document.getElementById('int_tag').style.display = 'inline';
+    document.getElementById('sales_card').style.display = 'block';
+    document.getElementById('free_badge').style.display = 'none';
+    document.getElementById('time_badge').style.display = 'none';
+    document.getElementById('btn_txt').textContent = '✨ AI 진단 리포트 생성';
+  }
+  // CTA 링크 설정
+  document.getElementById('cta_phone').href = 'tel:' + PHONE_NUM;
+  document.getElementById('cta_kakao').href = KAKAO_LINK || ('tel:' + PHONE_NUM);
+  document.getElementById('cta_web').href   = WEB_LINK;
+  document.getElementById('fb_kakao').href  = KAKAO_LINK || ('tel:' + PHONE_NUM);
+})();
+
+// 탭 전환 + 상단 스크롤
+let rptReady = false;
+function goTab(id) {
+  if (id === 'rpt' && !rptReady) { toast('진단을 먼저 완료해 주세요.', true); return; }
+  document.getElementById('btn-tab-diag').classList.toggle('on', id === 'diag');
+  document.getElementById('btn-tab-rpt').classList.toggle('on',  id === 'rpt');
+  document.getElementById('sec-diag').classList.toggle('on', id === 'diag');
+  document.getElementById('sec-rpt').classList.toggle('on',  id === 'rpt');
+  if (id === 'rpt') {
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    if (radarInst) radarInst.resize();
+  }
+}
+
+// 토스트
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast on' + (err ? ' err' : '');
+  setTimeout(() => t.classList.remove('on'), 4000);
+}
+
+// 예산 힌트
+function onBgt() {
+  document.getElementById('bgt_hint').style.display = document.getElementById('budget').value === 'none' ? 'block' : 'none';
+}
+
+// 서브패널 이벤트
+document.querySelectorAll('input[name="hist"]').forEach(r =>
+  r.addEventListener('change', e => document.getElementById('sub_hist').classList.toggle('on', e.target.value === 'yes'))
+);
+const platMap = {p_google:'sub_google', p_baidu:'sub_baidu', p_ig:'sub_ig', p_xhs:'sub_xhs', p_x:'sub_x', p_trip:'sub_trip'};
+Object.keys(platMap).forEach(cid => {
+  const el = document.getElementById(cid);
+  if (el) el.addEventListener('change', function() {
+    const sub = document.getElementById(platMap[cid]);
+    if (sub) sub.classList.toggle('on', this.checked);
+  });
+});
+document.getElementById('p_none').addEventListener('change', function() {
+  if (this.checked) Object.keys(platMap).forEach(cid => {
+    const el = document.getElementById(cid);
+    if (el && el.checked) { el.checked = false; document.getElementById(platMap[cid]).classList.remove('on'); }
+  });
+});
+
+// 레이더 차트
+let radarInst = null;
+(function() {
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  radarInst = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['트래픽 노출', '다국어 소통', '글로벌 결제', '예약 보증', '평점 관리'],
+      datasets: [{ data:[2,2,2,2,2], backgroundColor:'rgba(26,143,143,.18)', borderColor:'#1A8F8F', pointBackgroundColor:'#fff', pointBorderColor:'#1A8F8F', borderWidth:2 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false,
+      scales:{ r:{ min:0, max:10, ticks:{display:false}, pointLabels:{font:{size:11,weight:'bold',family:'Noto Sans KR'},color:'#475569'}, grid:{color:'#e2e8f0'}, angleLines:{color:'#e2e8f0'} } },
+      plugins:{ legend:{display:false} } }
+  });
+})();
+
+// 검증
+function validate() {
+  let ok = true;
+  const nm = document.getElementById('biz_name'), ph = document.getElementById('biz_phone');
+  const noN = !nm.value.trim(), noPh = !ph.value.trim(), noT = !document.querySelectorAll('input[name="tgt"]:checked').length;
+  nm.classList.toggle('err', noN);  document.getElementById('e_name').classList.toggle('on', noN);
+  ph.classList.toggle('err', noPh); document.getElementById('e_phone').classList.toggle('on', noPh);
+  document.getElementById('e_tgt').classList.toggle('on', noT);
+  if (noN||noPh||noT) { ok=false; window.scrollTo({top:0,behavior:'smooth'}); toast('필수 항목을 입력해 주세요.', true); }
+  return ok;
+}
+
+// AI (Gemini, 없으면 staticAI fallback)
+async function getAI(prompt) {
+  if (!GEMINI_KEY || !GEMINI_KEY.trim()) return null;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_KEY.trim()}`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ contents:[{ parts:[{ text: '[시스템]\n당신은 외국인 의료/관광 마케팅 전문 MEDID x MCG의 CMO입니다. 영업 미팅에서 바로 보여줄 강력한 세일즈 브리핑을 작성하세요.\n\n' + prompt }] }] })
+    });
+    if (!r.ok) { console.error('API 오류:', r.status); return null; }
+    const d = await r.json();
+    return d.candidates?.[0]?.content?.parts?.[0]?.text || null;
+  } catch(e) { console.error(e); return null; }
+}
+
+function renderMD(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^#{1,3}\s(.+)$/gm, '<div class="ai-stitle">$1</div>')
+    .replace(/^[-•]\s(.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>[^]*?<\/li>(?:\n<li>[^]*?<\/li>)*)/g, '<ul>$1</ul>')
+    .replace(/\n\n+/g, '</p><p>')
+    .replace(/\n/g, '<br>');
+}
+
+function staticAI(bName, bType, targStr, langMenu, payQr, hasBaidu, tgts) {
+  const pM = {none:'전혀 없어 이탈 심각', partial:'일부만 되어 결제 실패 반복', full:'안정적'};
+  const lM = {none:'없어 고단가 판매 불가', papago:'번역기 의존으로 전문 셀링 어려움', pro:'전문적으로 완비'};
+  const cnW = tgts.includes('중국') && !hasBaidu ?
+    `<div class="ai-stitle">🔴 긴급 — 중국인에게 '존재하지 않는 가게'</div><p>중국에서 구글맵은 차단됩니다. 바이두맵·가오더맵 미등록 상태에서는 중국 관광객이 아무리 많아도 귀사를 찾을 방법이 없습니다. <strong>가장 먼저 해결해야 할 1순위입니다.</strong></p>` : '';
+  return `<p><div class="ai-stitle">🎯 핵심 진단 — ${bName} (${bType})</div>
+타겟 시장 <strong>${targStr}</strong> 기준 진단 결과, 다국어 수준은 <strong>${lM[langMenu]}</strong>, 간편결제는 <strong>${pM[payQr]}</strong> 상태입니다. MEDID x MCG의 풀퍼널 시스템이 이 두 가지 핵심 누수를 동시에 해결합니다.</p>
+${cnW}
+<div class="ai-stitle">📱 즉시 실행 SNS 콘텐츠 아이디어</div>
+<ul>
+${tgts.includes('중국') ? '<li><strong>[샤오홍슈]</strong> "부산 현지인이 숨겨둔 찐맛집/클리닉" — 중국인이 가장 반응하는 "현지인 추천" 서사로 KOC 리뷰 배포</li>' : ''}
+${tgts.includes('일본') ? '<li><strong>[인스타 릴스 / X]</strong> "釜山旅行で絶対行くべき場所" — 깔끔한 비주얼 + LINE Pay 결제 가능 강조</li>' : ''}
+${tgts.includes('대만') ? '<li><strong>[인스타그램]</strong> "釜山必去！LINE Pay可用" — 밝은 톤 비주얼 + 리워드 포인트 혜택 소개</li>' : ''}
+${(!tgts.includes('중국')&&!tgts.includes('일본')&&!tgts.includes('대만')) ? '<li><strong>[구글맵]</strong> 영문 긍정 리뷰 최적화 및 키워드 검색 노출 강화</li>' : ''}
+</ul>
+<div class="ai-stitle">✅ 오늘 미팅에서 결정할 1가지</div>
+<p>MEDID x MCG 파트너십 계약 → <strong>이번 주 내 결제 단말기 세팅 + 플랫폼 등록 착수.</strong> 외국인 성수기 전 인프라를 완성하는 것이 지금 가장 중요한 행동입니다.</p>`;
+}
+
+// 메인 진단
+async function runDiag() {
+  if (!validate()) return;
+
+  const btn = document.getElementById('sub_btn');
+  btn.disabled = true;
+  document.getElementById('btn_txt').textContent = '분석 중...';
+  document.getElementById('btn_spn').style.display = 'inline-block';
+
+  const bName  = document.getElementById('biz_name').value.trim();
+  const bPhone = document.getElementById('biz_phone').value.trim();
+  const bType  = document.getElementById('biz_type').value;
+  const bDist  = document.getElementById('biz_dist').value;
+  const bAddr  = document.getElementById('biz_addr').value;
+  const budget = document.getElementById('budget').value;
+  const sName  = IS_SALES ? (document.getElementById('s_name')?.value  || '미입력') : '온라인접수';
+  const sPhone = IS_SALES ? (document.getElementById('s_phone')?.value || '미입력') : '온라인접수';
+  const sCh    = IS_SALES ? (document.getElementById('s_ch')?.value    || '방문 미팅') : '온라인 직접 접수';
+
+  const tgts = [], tM = {CN:'중국',JP:'일본',TW:'대만',EN:'영어권'};
+  document.querySelectorAll('input[name="tgt"]:checked').forEach(e => tgts.push(tM[e.value]));
+  const targStr = tgts.join(', ');
+
+  const histVal  = document.querySelector('input[name="hist"]:checked').value;
+  const histFail = document.getElementById('hist_fail').value;
+  const langMenu = document.getElementById('lang_menu').value;
+  const payQr    = document.getElementById('pay_qr').value;
+  const noshow   = document.getElementById('res_noshow').value;
+  const hasGoogle= document.getElementById('p_google').checked;
+  const hasBaidu = document.getElementById('p_baidu').checked;
+  const googleSt = document.getElementById('google_st').value;
+  const baiduSt  = document.getElementById('baidu_st').value;
+  const hasNone  = document.getElementById('p_none').checked;
+
+  const platList = [];
+  if (hasGoogle)  platList.push('구글맵');
+  if (hasBaidu)   platList.push('바이두/가오더');
+  if (document.getElementById('p_ig').checked)   platList.push('인스타');
+  if (document.getElementById('p_xhs').checked)  platList.push('샤오홍슈');
+  if (document.getElementById('p_x').checked)    platList.push('X');
+  if (document.getElementById('p_trip').checked) platList.push('트립/디엔핑');
+
+  const mP = {none:'없음(결제이탈)',partial:'일부 도입',full:'완비'};
+  const mL = {none:'한국어만',papago:'번역기 의존',pro:'전문가 번역 완료'};
+  const mB = {none:'미정',low:'50만 미만',mid:'100~200만',high:'300만 이상'};
+
+  // 리포트 헤더
+  document.getElementById('r_name').textContent = bName;
+  document.getElementById('r_date').textContent = new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('r_dist').textContent = `📍 부산 ${bDist}`;
+
+  // DB 전송
+  if (GS_URL.startsWith('http')) {
+    fetch(GS_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({
+        진단일시:new Date().toLocaleString('ko-KR'), 상호명:bName, 연락처:bPhone,
+        업종:bType, 위치:bDist, 주소:bAddr,
+        담당영업자:sName, 담당자연락처:sPhone, 미팅방식:sCh,
+        타겟국가:targStr, 가용예산:mB[budget],
+        과거지출:histVal==='yes'?'있음':'없음', 과거지출액:histVal==='yes'?document.getElementById('hist_amt').value:'해당없음',
+        실패원인:histVal==='yes'?histFail:'해당없음',
+        보유플랫폼:platList.join(', ')||'없음', 바이두맵:hasBaidu?baiduSt:'미등록',
+        다국어메뉴:mL[langMenu], 결제망:mP[payQr], 노쇼방지:noshow
+      })
+    }).then(() => toast(IS_SALES ? '📡 DB 접수 완료!' : '✅ 진단 접수 완료! 담당자가 곧 연락드립니다.')).catch(()=>{});
+  }
+
+  // 점수
+  let sT = hasNone ? 1 : Math.min(2 + platList.length * 1.6, 10);
+  if (tgts.includes('중국') && !hasBaidu) sT = Math.max(sT - 2.5, 1);
+  const sL = langMenu==='pro'?9:langMenu==='papago'?4:2;
+  const sP = payQr==='full'?9:payQr==='partial'?5:2;
+  const sR = noshow==='yes'?9:2;
+  const sV = hasGoogle?(googleSt==='good'?9:googleSt==='bad'?3:5):2;
+  radarInst.data.datasets[0].data = [sT, sL, sP, sR, sV];
+  radarInst.update();
+
+  // 갭
+  const gl = document.getElementById('gap_list'); gl.innerHTML = ''; let gC = 0;
+  const addG = (t,d) => { gl.innerHTML += `<div class="gap-item"><span class="gap-icon">✗</span><div><span class="gap-t">${t}</span><span class="gap-d">${d}</span></div></div>`; gC++; };
+  if (sT < 5)  addG('글로벌 온라인 노출 제로 (Traffic Loss)','구글맵·샤오홍슈 등에 노출되지 않아 발견 자체가 불가능합니다.');
+  if (tgts.includes('중국') && !hasBaidu) addG('바이두맵 미등록 — 중국인에게 존재하지 않는 가게','중국에서 구글맵은 차단됩니다. 바이두맵 미등록 = 중국 관광객 유입 불가.');
+  if (sL < 6)  addG('다국어 안내 부재 → 고단가 셀링 불가 (Low Ticket Size)','번역기 의존으로 외국인이 프리미엄 메뉴를 이해하지 못합니다.');
+  if (sP < 6)  addG('간편결제 부재 → 입구에서 이탈 (Conversion Drop)','알리/라인페이 미지원 시 중국·대만 고객 30~50%가 이탈합니다.');
+  if (noshow==='no') addG('예약금 수취 불가 → 노쇼 리스크 (No-show Risk)','DM 예약만 받으면 노쇼 발생 시 매출 손실 전액 발생합니다.');
+  if (sV < 5)  addG('평점/리뷰 방치 → 신규 고객 차단 (Trust Barrier)','외국인 신규 고객의 80% 이상이 리뷰 확인 후 방문을 결정합니다.');
+  document.getElementById('no_gap').style.display = gC === 0 ? 'block' : 'none';
+
+  // 매몰비용
+  const sk = document.getElementById('sunk_sec');
+  if (histVal === 'yes') {
+    sk.style.display = 'block';
+    let reason = '';
+    if (sP<6||sL<6) reason = '외국인이 메뉴를 이해하고 결제할 수 있는 <strong>"수용 태세"가 붕괴된 상태</strong>에서 트래픽만 유도했기 때문입니다.';
+    else if (histFail.includes('리뷰')) reason = '일회성 방문을 긍정 리뷰로 연결하는 <strong>"리텐션 관리"가 전무</strong>했기 때문입니다.';
+    else reason = '체계적인 풀퍼널 관리 없이 <strong>단발성 홍보</strong>에만 의존했기 때문입니다.';
+    document.getElementById('sunk_diag').innerHTML = `<strong style="color:var(--red)">진단 결과:</strong> ${reason}`;
+  } else { sk.style.display = 'none'; }
+
+  // 패키지
+  const pk = PKG[budget==='high'?'high':budget==='mid'?'mid':budget==='low'?'low':'none'];
+  document.getElementById('pl_title').textContent = pk.title;
+  document.getElementById('pl_sub').textContent   = pk.sub;
+  document.getElementById('pl_desc').textContent  = pk.desc;
+  document.getElementById('pl_setup').textContent = pk.setup + '원';
+  document.getElementById('pl_disc').textContent  = pk.disc;
+  document.getElementById('pl_monthly').innerHTML = pk.monthly + '<span class="pr-unit"> 원/월</span>';
+  document.getElementById('pl_roi').innerHTML     = '💰 ' + pk.roi;
+  document.getElementById('pl_feats').innerHTML   = pk.feats.map(f =>
+    `<div class="plan-feat"><span class="plan-feat-ico">${f.i}</span><span class="plan-feat-chk">✔</span><span class="plan-feat-t">${f.t}</span></div>`
+  ).join('');
+
+  // 탭 전환
+  rptReady = true;
+  document.getElementById('btn-tab-rpt').classList.remove('locked');
+  goTab('rpt');
+
+  btn.disabled = false;
+  document.getElementById('btn_txt').textContent = IS_SALES ? '✨ AI 진단 리포트 생성' : '✨ 무료 AI 전략 리포트 받기';
+  document.getElementById('btn_spn').style.display = 'none';
+
+  // AI 비동기
+  document.getElementById('ai_ldr').style.display = 'flex';
+  document.getElementById('ai_out').style.display  = 'none';
+
+  const aiP = `고객사: ${bName}(${bType}) / 부산 ${bDist} / 타겟: ${targStr} / 플랫폼: ${platList.join(',')||'없음'} / 바이두맵: ${hasBaidu?baiduSt:'미등록'} / 결제: ${mP[payQr]} / 다국어: ${mL[langMenu]} / 예산: ${mB[budget]} / 과거지출: ${histVal==='yes'?histFail:'없음'}
+[요청] 1)핵심 문제 팩트체크 + MEDID 리워드 해결책 3문장 2)타겟 국가별 SNS 아이디어 2가지 3)오늘 당장 1가지 행동`;
+
+  const aiRes = await getAI(aiP);
+  document.getElementById('ai_out').innerHTML = aiRes ? ('<p>' + renderMD(aiRes) + '</p>') : staticAI(bName, bType, targStr, langMenu, payQr, hasBaidu, tgts);
+  document.getElementById('ai_ldr').style.display = 'none';
+  document.getElementById('ai_out').style.display  = 'block';
+}
+</script>
+</body>
+</html>
